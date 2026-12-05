@@ -8,10 +8,11 @@ export function CameraController() {
   const reducedMotion = useReducedMotion();
   const { camera, size, invalidate } = useThree();
   useEffect(() => {
-    const mobile = size.width < 768;
-    const width = mobile ? 3.5 : size.width < 1200 ? 7.5 : 8.7;
-    const height = mobile ? 7.5 : 7.6;
-    camera.position.z = Math.max(height / 2, width / (2 * size.width / size.height)) / Math.tan(42 * Math.PI / 360) - .5;
+    const mobile = size.width < 600;
+    const portrait = size.width < 1024 && size.height >= size.width;
+    const width = mobile ? 3 : portrait ? 6 : size.width < 1024 ? 7.5 : 9;
+    const height = mobile ? 5 : portrait ? 7 : 6.8;
+    camera.position.z = Math.max(height / 2, width / (2 * size.width / size.height)) / Math.tan(42 * Math.PI / 360) + .5;
     camera.updateProjectionMatrix();
     invalidate();
   }, [camera, size, invalidate]);

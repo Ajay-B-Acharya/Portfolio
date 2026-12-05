@@ -129,7 +129,7 @@ export function ChromeObjects() {
   const filteredObjects = useMemo(() => {
     return OBJECTS.filter(
       (obj) => QUALITY_RANK[qualityLevel] >= QUALITY_RANK[obj.minQuality],
-    ).slice(0, breakpoint === "mobile" || qualityLevel === "low" ? 1 : qualityLevel === "medium" ? 3 : 5);
+    ).slice(0, breakpoint.width < 600 || qualityLevel === "low" ? 1 : qualityLevel === "medium" ? 3 : 5);
   }, [qualityLevel, breakpoint]);
 
   return (
