@@ -1,5 +1,5 @@
 export const portfolio = {
-  name: "Ajay B. Acharya",
+  name: "AJAY",
   role: "Developer. Engineer. Problem Solver.",
   projectName: "Floating Interface",
   tagline: "Electronics | Software | Innovation",
