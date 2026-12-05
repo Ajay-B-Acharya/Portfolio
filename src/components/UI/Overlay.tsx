@@ -18,7 +18,7 @@ const SECTIONS: { id: PanelId; label: string }[] = [
 export function Overlay() {
   const reducedMotion = useReducedMotion();
   const quality = useInteractionStore(s=>s.qualityLevel);
-  const setQuality = useInteractionStore(s=>s.setQualityLevel);
+  const setQuality = useInteractionStore(s=>s.setManualQuality);
   const setExpandedPanel = useInteractionStore((s) => s.setExpandedPanel);
   const expandedPanel = useInteractionStore((s) => s.expandedPanel);
 

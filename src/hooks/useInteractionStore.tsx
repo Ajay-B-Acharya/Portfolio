@@ -13,6 +13,7 @@ interface InteractionStore {
 
   // Quality
   qualityLevel: QualityLevel;
+  qualityMode: "auto" | "manual";
 
   // Entrance animation
   entranceComplete: boolean;
@@ -24,6 +25,7 @@ interface InteractionStore {
   setDraggingPanel: (panelId: PanelId | null) => void;
   setMousePosition: (position: { x: number; y: number }) => void;
   setQualityLevel: (level: QualityLevel) => void;
+  setManualQuality: (level: QualityLevel) => void;
   setEntranceComplete: (complete: boolean) => void;
 }
 
@@ -33,7 +35,8 @@ export const useInteractionStore = create<InteractionStore>((set) => ({
   selectedPanel: null,
   draggingPanel: null,
   mousePosition: { x: 0, y: 0 },
-  qualityLevel: typeof window !== "undefined" && (window.innerWidth < 768 || navigator.hardwareConcurrency <= 4) ? "low" : "high",
+  qualityLevel: typeof window !== "undefined" && (navigator.hardwareConcurrency <= 4 || (window.innerWidth < 600 && window.devicePixelRatio > 2)) ? "low" : typeof window !== "undefined" && window.innerWidth < 1024 ? "medium" : "high",
+  qualityMode: "auto",
   entranceComplete: false,
 
   setExpandedPanel: (panelId) =>
@@ -43,6 +46,7 @@ export const useInteractionStore = create<InteractionStore>((set) => ({
   setDraggingPanel: (panelId) => set({ draggingPanel: panelId }),
   setMousePosition: (position) => set({ mousePosition: position }),
   setQualityLevel: (level) => set({ qualityLevel: level }),
+  setManualQuality: (level) => set({ qualityLevel: level, qualityMode: "manual" }),
   setEntranceComplete: (complete) => set({ entranceComplete: complete }),
 }));
 

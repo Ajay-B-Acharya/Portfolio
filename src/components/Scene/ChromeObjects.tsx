@@ -1,6 +1,6 @@
 import { useRef, useMemo, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
-import { MeshStandardMaterial, type Mesh } from "three";
+import { MeshStandardMaterial, TorusGeometry, SphereGeometry, OctahedronGeometry, TorusKnotGeometry, type BufferGeometry, type Mesh } from "three";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useInteractionStore } from "../../hooks/useInteractionStore";
@@ -124,13 +124,18 @@ export function ChromeObjects() {
   const breakpoint = useViewportSize();
   const material = useMemo(() => new MeshStandardMaterial({color: "#dce2e9", metalness: .98, roughness: .18, envMapIntensity: 1.5}), []);
   useEffect(() => () => material.dispose(), [material]);
+  const geometries = useMemo<Record<ChromeObjectConfig["type"], BufferGeometry>>(() => ({
+    torus: new TorusGeometry(.35, .04, 12, 48), sphere: new SphereGeometry(1, 24, 24),
+    octahedron: new OctahedronGeometry(1, 0), torusKnot: new TorusKnotGeometry(1, .3, 64, 8, 2, 3),
+  }), []);
+  useEffect(() => () => Object.values(geometries).forEach(geometry => geometry.dispose()), [geometries]);
   const qualityLevel = useInteractionStore((s) => s.qualityLevel);
 
   const filteredObjects = useMemo(() => {
     return OBJECTS.filter(
       (obj) => QUALITY_RANK[qualityLevel] >= QUALITY_RANK[obj.minQuality],
     ).slice(0, breakpoint.width < 600 || qualityLevel === "low" ? 1 : qualityLevel === "medium" ? 3 : 5);
-  }, [qualityLevel, breakpoint]);
+  }, [qualityLevel, breakpoint.width]);
 
   return (
     <group>
@@ -139,6 +144,7 @@ export function ChromeObjects() {
           key={`chrome-${config.type}-${i}`}
           config={config}
           material={material}
+          geometry={geometries[config.type]}
           reducedMotion={reducedMotion}
         />
       ))}
@@ -150,8 +156,10 @@ function ChromeObject({
   config,
   reducedMotion,
   material,
+  geometry,
 }: {
   material: MeshStandardMaterial;
+  geometry: BufferGeometry;
   config: ChromeObjectConfig;
   reducedMotion: boolean;
 }) {
@@ -196,27 +204,12 @@ function ChromeObject({
     <mesh
       ref={meshRef}
       material={material}
+      geometry={geometry}
       position={config.position}
       rotation={config.rotation}
       scale={config.scale}
     >
-      <ChromeGeometry type={config.type} />
-
     </mesh>
   );
 }
 
-function ChromeGeometry({ type }: { type: ChromeObjectConfig["type"] }) {
-  switch (type) {
-    case "torus":
-      return <torusGeometry args={[0.35, 0.04, 12, 48]} />;
-    case "sphere":
-      return <sphereGeometry args={[1, 24, 24]} />;
-    case "octahedron":
-      return <octahedronGeometry args={[1, 0]} />;
-    case "torusKnot":
-      return <torusKnotGeometry args={[1, 0.3, 64, 8, 2, 3]} />;
-    default:
-      return <sphereGeometry args={[1, 24, 24]} />;
-  }
-}

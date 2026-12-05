@@ -7,6 +7,7 @@ import { FloatingPanel } from "./FloatingPanel";
 import { RenderLifecycle } from "./RenderLifecycle";
 import { QualityMonitor } from "./QualityMonitor";
 import { panelLayout } from "./panelLayout";
+import { createGlassMaterial } from "./PanelMaterials";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { useInteractionStore } from "../../hooks/useInteractionStore";
@@ -25,6 +26,8 @@ export function MainScene() {
   const setHoveredPanel = useInteractionStore(s => s.setHoveredPanel);
   const [hidden, setHidden] = useState(document.hidden);
   const placements = useMemo(() => panelLayout(viewport.band), [viewport.band]);
+  const glassMaterial = useMemo(() => createGlassMaterial(quality), [quality]);
+  useEffect(() => () => glassMaterial.dispose(), [glassMaterial]);
   useEffect(() => {
     const visibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", visibility);
@@ -54,6 +57,7 @@ export function MainScene() {
         <directionalLight position={[0, 0, -4]} intensity={.6} color="#d9dee7" />
         {placements.map((panel, index) => <FloatingPanel key={`${viewport.band}-${panel.id}`}
           panelId={panel.id} position={panel.position} rotation={panel.rotation} width={panel.width} height={panel.height}
+          glassMaterial={glassMaterial}
           animationPhase={index * 1.3} animationSpeed={.85 + index * .045} entranceDelay={index}
           onClick={() => setExpandedPanel(panel.id)} onHover={hover => setHoveredPanel(hover ? panel.id : null)}>
           <div className="scene-panel-copy"><h3>{panel.id}</h3><p>{summaries[panel.id]}</p><small>Click to explore</small></div>

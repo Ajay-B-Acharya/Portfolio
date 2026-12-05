@@ -1,15 +1,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
-import { Group, Mesh, MeshStandardMaterial, Shape, Path, Vector3 } from "three";
+import { Group, Mesh, MeshStandardMaterial, Shape, Path, Vector3, type Material } from "three";
 import { Html, RoundedBox } from "@react-three/drei";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useInteractionStore } from "../../hooks/useInteractionStore";
 import { usePanelDrag } from "../../hooks/usePanelDrag";
-import { GlassMaterial } from "./PanelMaterials";
 import type { PanelId } from "../../types/portfolio";
 interface Props {
  position?: [number, number, number]; rotation?: [number, number, number]; width?: number; height?: number; depth?: number;
- animationPhase?: number; animationSpeed?: number; children?: ReactNode; panelId: PanelId;
+ animationPhase?: number; animationSpeed?: number; children?: ReactNode; panelId: PanelId; glassMaterial: Material;
  onHover?: (hovering: boolean) => void; onClick?: () => void; isExpanded?: boolean; isHovered?: boolean; entranceDelay?: number;
 }
 function outline(path: Shape | Path, w: number, h: number, r: number) {
@@ -18,11 +17,10 @@ function outline(path: Shape | Path, w: number, h: number, r: number) {
  path.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r); path.lineTo(-w/2,-h/2+r); path.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
  return path;
 }
-export function FloatingPanel({ position=[0,0,0], rotation=[0,0,0], width=3.2, height=2.4, depth=.08, animationPhase=0, animationSpeed=1, children, panelId, onHover, onClick, entranceDelay=0 }: Props) {
+export function FloatingPanel({ position=[0,0,0], rotation=[0,0,0], width=3.2, height=2.4, depth=.08, animationPhase=0, animationSpeed=1, children, panelId, glassMaterial, onHover, onClick, entranceDelay=0 }: Props) {
  const group = useRef<Group>(null), border = useRef<Mesh>(null), content = useRef<HTMLDivElement>(null);
  const base = useRef(new Vector3(...position));
  const reduced = useReducedMotion();
- const quality = useInteractionStore(s=>s.qualityLevel);
  const { active, onPointerDown } = usePanelDrag(panelId, group, base, onClick);
  const frame = useMemo(()=> { const s = outline(new Shape(),width+.025,height+.025,.1) as Shape; s.holes.push(outline(new Path(),width-.025,height-.025,.08)); return s; },[width,height]);
  const elapsed = useRef(0);
@@ -54,10 +52,9 @@ export function FloatingPanel({ position=[0,0,0], rotation=[0,0,0], width=3.2, h
   if (border.current) { const mat=border.current.material as MeshStandardMaterial; mat.emissiveIntensity += ((selected || hover ? .38 : .08)-mat.emissiveIntensity)*blend; }
  });
  return <group ref={group} position={position} rotation={rotation}>
-  <RoundedBox args={[width,height,depth]} radius={.035} smoothness={2} onPointerDown={onPointerDown}
+  <RoundedBox args={[width,height,depth]} radius={.035} smoothness={2} material={glassMaterial} onPointerDown={onPointerDown}
    onPointerEnter={()=> { const s=useInteractionStore.getState(); if (!s.expandedPanel && !s.draggingPanel) onHover?.(true); }}
    onPointerLeave={()=>onHover?.(false)}>
-   <GlassMaterial quality={quality}/>
   </RoundedBox>
   <mesh ref={border} position={[0,0,depth/2+.002]}>
    <shapeGeometry args={[frame,8]}/><meshStandardMaterial color="#aeb8c6" metalness={.9} roughness={.24} emissive="#b7c6d7" emissiveIntensity={.08}/>

@@ -1,6 +1,7 @@
-import { MainScene } from "./components/Scene/MainScene";
+import { lazy, Suspense } from "react";
 import { Overlay } from "./components/UI/Overlay";
-import { ExpandedPanel } from "./components/UI/ExpandedPanel";
+const MainScene = lazy(() => import("./components/Scene/MainScene").then(module => ({ default: module.MainScene })));
+const ExpandedPanel = lazy(() => import("./components/UI/ExpandedPanel").then(module => ({ default: module.ExpandedPanel })));
 
 import { useInteractionStore } from "./hooks/useInteractionStore";
 
@@ -10,12 +11,12 @@ function AppContent() {
 
   return (
     <main className="interface-shell" aria-label="Floating Interface portfolio">
-      <MainScene />
+      <Suspense fallback={null}><MainScene /></Suspense>
       <Overlay />
-      <ExpandedPanel
+      {expandedPanel && <Suspense fallback={null}><ExpandedPanel
         panelId={expandedPanel}
         onClose={() => setExpandedPanel(null)}
-      />
+      /></Suspense>}
     </main>
   );
 }

@@ -19,5 +19,7 @@
       "fps_and_memory_profiling": "not measured"
     },
     "release_gate": "Complete desktop/mobile visual, interaction, FPS and memory checks before declaring fully validated."
-  }
+  },
+  "task_06": { "status": "implemented_pending_browser_validation", "commit": "e1b78af" },
+  "task_07": { "status": "implemented_pending_browser_performance_measurements", "fps_before_after": "unavailable", "memory_before_after": "unavailable" }
 }
