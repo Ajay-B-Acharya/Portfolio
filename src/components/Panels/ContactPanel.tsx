@@ -19,7 +19,7 @@ export function ContactPanel() {
         {portfolio.contact.links.map((link, i) => (
           <a
             key={i}
-            href={link.url}
+            href={link.url || undefined} aria-disabled={!link.url}
             style={{
               color: "#F2F4F7",
               fontSize: "0.8rem",

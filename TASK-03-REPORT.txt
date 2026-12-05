@@ -1,0 +1,147 @@
+TASK 03 ? Floating Interface implementation report
+
+STATUS
+Phases 3?5 are implemented in the existing Vite / React / React Three Fiber
+architecture. Browser acceptance testing remains outstanding. This report does
+not certify visual quality, interaction correctness on devices, or measured FPS.
+Phase 2.2 remains PENDING independently in TASK-STATUS.json.
+
+INSPECTION AND PRESERVATION
+Inspected the application source, content, styles, configuration, dependency
+manifest and Git baseline before edits. The alternate top-level application
+folders contain no source files. The checkout already contained a partial Task 03
+implementation and dependency changes. Continued that work in place, preserving
+the stack, portfolio introduction, section navigation, and existing components.
+No dependencies were added during this session; existing draft dependency changes
+are included in the milestone commit.
+
+FILES CREATED DURING THIS SESSION
+src/components/Scene/PanelMaterials.tsx ? quality-aware glass material component
+src/components/Scene/RenderLifecycle.tsx ? demand rendering and lifecycle cleanup
+src/hooks/usePanelDrag.ts ? captured pointer dragging and cancellation
+src/hooks/qualityPolicy.ts ? isolated quality decision policy
+tests/quality-policy.test.mjs ? five policy tests
+TASK-STATUS.json ? separate phase status and outstanding acceptance checks
+TASK-03-REPORT.txt ? this report
+
+EXISTING FILES MODIFIED DURING THIS SESSION
+src/App.tsx
+src/components/Panels/ContactPanel.tsx
+src/components/Scene/CameraController.tsx
+src/components/Scene/ChromeObjects.tsx
+src/components/Scene/FloatingPanel.tsx
+src/components/Scene/MainScene.tsx
+src/components/Scene/PostProcessing.tsx
+src/components/Scene/QualityMonitor.tsx
+src/components/UI/ExpandedPanel.tsx
+src/components/UI/Overlay.tsx
+src/components/UI/ResumeButton.tsx
+src/data/portfolio.ts
+src/hooks/useAdaptiveQuality.ts
+src/hooks/useInteractionStore.tsx
+src/styles/global.css
+
+OTHER PRE-EXISTING DRAFT FILES INCLUDED IN THE MILESTONE
+package.json, package-lock.json, src/components/UI/ContactButton.tsx,
+src/types/lucide-react.d.ts, src/types/portfolio.ts,
+src/components/Scene/EntranceController.tsx.
+Some existing draft files above were untracked when the session began.
+
+MATERIALS, CHROME AND LIGHTING
+Glass uses controlled 0.78 opacity, roughness for a frosted appearance, and a
+rounded physical surface. High quality uses physical clearcoat; medium and low
+use simpler standard materials. Transmission/refraction passes were removed.
+The silver border is a rounded shape with an actual open center, replacing solid
+surfaces stacked across the entire glass panel. Hover/selection modulates its
+emissive highlight. HTML text is retained for legibility.
+Chrome rings, spheres and an octahedron use one shared metallic material with
+explicit disposal. Object count is capped at five/high, three/medium and one/low
+or mobile. The existing sculpture configurations remain available in source.
+A locally generated 128px studio environment is captured once using three light
+cards. It replaces the externally fetched city HDR. Existing directional key,
+fill, ambient and rim illumination are retained. No live reflection updates.
+Bloom and composer effects are disabled pending measured benefit/cost evidence.
+The renderer supplies standard tone mapping and hardware antialiasing.
+
+ANIMATION AND POINTER INTERACTION
+One useFrame controller owns each panel transform, avoiding competing GSAP
+writers. Uses delta-aware exponential interpolation, bounded mouse tilt, depth
+parallax, independent floating amplitudes/timing, hover lift/scale and selection
+movement toward the center foreground. Staggered entrance settles in about 1.25s;
+the central introduction retains its entrance. Chrome has a short scale entrance
+and smoothed pointer response. Reduced-motion mode resolves panel transforms
+without floating or camera movement. Camera framing adjusts to viewport aspect.
+
+DRAGGING AND EXPANSION
+Pointer capture routes movement beyond mesh boundaries. Raycasting intersects a
+fixed depth plane; a six-pixel threshold distinguishes click from drag. Panel
+centers are bounded to the visible region and retain their new positions.
+Pointer cancellation, lost capture, window blur and unmount release interaction
+state. Selection is prevented during drag. Touch uses tap selection; movement
+cancels selection instead of forcing a desktop drag.
+All six sections have expanded content through the existing modal layer. Selected
+3D panels move forward and enlarge; other panels recede and their text dims.
+The dialog supports a close button, Escape, backdrop click, focus trapping,
+focus restoration and inert background navigation. Motion respects reduced-motion.
+Expansion outranks dragging; dragging suppresses unrelated hover/parallax;
+closing resets selection, hover and mouse states and restores the arrangement.
+
+CONTENT
+Retained the four named projects and existing short descriptions. Removed generic
+GitHub/LinkedIn home-page links, example.com demos/email and the empty resume
+anchor as actionable destinations. Project image, stack, repository and demo
+slots show explicit missing-data states. Unsupported detailed project,
+internship and achievement claims from the draft were replaced with source-backed
+summaries or missing-information notices. Existing skills/interest data is reused.
+Real project assets, URLs and detailed credentials still need owner confirmation.
+
+QUALITY AND PERFORMANCE
+High: physical glass, up to five decorations, DPR cap 1.5.
+Medium: standard glass, up to three decorations, DPR cap 1.25.
+Low/mobile: standard glass, one decoration, DPR 0.75?1.
+All tiers avoid expensive postprocessing and real-time refraction.
+Quality sampling starts after a three-second warmup, requires five complete
+one-second windows, and downgrades one tier under sustained load. A 15-second
+cooldown and no automatic upgrades prevent oscillation. Desktop users can select
+a quality tier explicitly. Mobile defaults low.
+Zustand selectors replace the application's whole-store context subscription, so
+pointer tracking no longer causes a provider render on every mouse event.
+Hidden tabs use frameloop never. Reduced-motion and settled expanded scenes stop
+requesting frames. Active normal scenes continue rendering their floating motion.
+The scene element exposes sampled mean FPS/frame time and renderer draw-call,
+geometry and texture counts as data attributes for browser profiling.
+
+VALIDATION ACTUALLY PERFORMED
+- npx tsc --noEmit: PASS on final code.
+- npm run build: PASS; Vite build 14.70s on this machine.
+- node --experimental-strip-types --test tests/quality-policy.test.mjs: 5 PASS.
+  Covers insufficient samples, a temporary frame-rate drop, sustained overload,
+  one-tier reductions, recent windows, and no automatic oscillation.
+- git diff --check: PASS (Git printed existing LF/CRLF normalization notices).
+- Development server: launched successfully at http://127.0.0.1:5173/.
+- HTTP readiness: 200 response.
+- Production output: JS 1,328.10 kB / 385.25 kB gzip;
+  CSS 10.18 kB / 2.93 kB gzip. Vite warns about the large JS chunk.
+These are build/load-size measurements, not GPU performance measurements.
+
+VALIDATION BLOCKED / LIMITATIONS
+The browser plugin initialized but returned no available browsers. Consequently
+no desktop/mobile visual inspection, WebGL material/chrome inspection, pointer
+parallax/hover/drag exercise, modal interaction test, console inspection, actual
+FPS/frame-time benchmark, or heap/GPU leak profile was performed. Event listeners,
+RAF requests, timers and shared material disposal were reviewed in source only.
+No claim of leak-free runtime or target frame rate is made.
+Mobile currently uses one project preview plus touch navigation to every section;
+tablet uses four scene previews plus all six navigation destinations.
+The large production chunk remains a load-time concern. Bloom stays disabled.
+Phase 2.2 mockup alignment and visual refinement are NOT completed by this task.
+
+BROWSER ACCEPTANCE CHECKLIST FOR FOLLOW-UP
+Use desktop, tablet and mobile widths; verify panel readability and no clipping.
+Drag each desktop panel, including beyond edges; test click versus drag, pointer
+cancel and blur. Open all six sections, close by all three methods, cycle Tab and
+Shift+Tab, and verify focus restoration. Exercise reduced motion and background
+tabs. Record five 10-second samples per quality tier after warmup, including mean
+and p95 frame times. Compare geometry/texture counts and heap snapshots before
+and after repeated expand/close and viewport changes. Review browser console.
+Do not mark Task 03 fully validated until these checks pass.
